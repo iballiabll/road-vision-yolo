@@ -73,4 +73,4 @@ The project is intended for computer vision study and experimentation. Speed, di
 
 ## Credits and data
 
-See [THIRD_PARTY.md](THIRD_PARTY.md) for source projects, model terms and the existing sample video's provenance. Model weights are obtained separately. Selected images and media are processed locally by the application.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for source projects, model terms and the included demonstration media. Model weights are obtained separately. Selected images and media are processed locally by the application.
