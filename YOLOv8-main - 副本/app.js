@@ -18,10 +18,14 @@ const COLORS = [
   '#3CB371', '#FF69B4', '#00FA9A', '#FFD700', '#BA55D3', '#00BFFF'
 ];
 
-const MODEL_URL = 'https://huggingface.co/spaces/schwenk/yolov8-demo/resolve/main/yolov8n.onnx';
+const modelInput = document.getElementById('modelInput');
+const modelStatus = document.getElementById('modelStatus');
 
 let model = null;
 let modelLoaded = false;
+let modelLoading = false;
+let detecting = false;
+let imageVersion = 0;
 let currentImage = null;
 let originalImageSize = { width: 0, height: 0 };
 
@@ -133,61 +137,70 @@ function updateProgress(percent, text) {
   progressText.textContent = text;
 }
 
-async function loadModel() {
-  if (modelLoaded) return;
-  
+function refreshDetectButton() {
+  detectBtn.disabled = !currentImage || !modelLoaded || modelLoading || detecting;
+}
+
+async function loadModel(file) {
+  if (!file || modelLoading || detecting) return;
+  modelLoading = true;
+  refreshDetectButton();
+  modelStatus.textContent = '加载中 / Loading…';
   try {
-    updateProgress(10, '正在加载 ONNX Runtime...');
-    
-    const session = await ort.InferenceSession.create(MODEL_URL, {
-      executionProviders: ['webgl', 'wasm'],
-      graphOptimizationLevel: 'all'
+    if (file.size > 100 * 1024 * 1024) throw Error('Max 100 MB / 最大 100 MB');
+    if (!window.ort) throw Error('ONNX Runtime unavailable / 运行库未加载');
+    const session = await ort.InferenceSession.create(await file.arrayBuffer(), {
+      executionProviders: ['wasm'], graphOptimizationLevel: 'all'
     });
-    
+    if (model && model.release) await model.release();
     model = session;
     modelLoaded = true;
-    updateProgress(100, '模型加载完成');
-    showToast('模型加载成功！', 'success');
-    
-    setTimeout(() => {
-      progressContainer.classList.remove('active');
-    }, 1000);
-    
+    modelStatus.textContent = '模型已加载 / Model ready';
   } catch (error) {
-    console.error('模型加载失败:', error);
-    showToast('模型加载失败，请刷新重试', 'error');
-    updateProgress(0, '模型加载失败');
+    modelStatus.textContent = '加载失败 / Failed: ' + error.message + (model ? ' · 沿用上一个模型 / Previous model retained' : '');
+    modelLoaded = Boolean(model);
+  } finally {
+    modelLoading = false;
+    refreshDetectButton();
+    modelInput.value = '';
   }
 }
 
 function handleFileSelect(file) {
-  if (!file) return;
-  
-  if (!file.type.startsWith('image/')) {
-    showToast('请选择图片文件', 'error');
+  if (!file || detecting) return;
+  if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) {
+    showToast('选择 20 MB 以下图片 / Select an image up to 20 MB', 'error');
     return;
   }
-  
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    currentImage = new Image();
-    currentImage.onload = () => {
-      originalImageSize = {
-        width: currentImage.width,
-        height: currentImage.height
-      };
-      
-      previewImage.src = e.target.result;
-      fileName.textContent = file.name;
-      fileSize.textContent = formatFileSize(file.size);
-      fileInfo.classList.add('active');
-      detectBtn.disabled = false;
-      
-      showToast('图片加载成功', 'success');
+  const version = ++imageVersion;
+  currentImage = null;
+  refreshDetectButton();
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.onload = () => {
+    URL.revokeObjectURL(url);
+    if (version !== imageVersion) return;
+    if (!image.width || !image.height || image.width * image.height > 24000000) {
+      showToast('图片尺寸过大 / Image dimensions too large', 'error');
+      return;
+    }
+    currentImage = image;
+    originalImageSize = {width: image.width, height: image.height};
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (version === imageVersion) previewImage.src = reader.result;
     };
-    currentImage.src = e.target.result;
+    reader.readAsDataURL(file);
+    fileName.textContent = file.name;
+    fileSize.textContent = formatFileSize(file.size);
+    fileInfo.classList.add('active');
+    refreshDetectButton();
   };
-  reader.readAsDataURL(file);
+  image.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (version === imageVersion) showToast('图片无法读取 / Invalid image', 'error');
+  };
+  image.src = url;
 }
 
 function letterbox(image, targetSize = 640) {
@@ -198,13 +211,13 @@ function letterbox(image, targetSize = 640) {
   const newWidth = Math.round(image.width * scale);
   const newHeight = Math.round(image.height * scale);
   
-  const padX = (targetSize - newWidth) / 2;
-  const padY = (targetSize - newHeight) / 2;
+  const padX = Math.floor((targetSize - newWidth) / 2);
+  const padY = Math.floor((targetSize - newHeight) / 2);
   
   canvas.width = targetSize;
   canvas.height = targetSize;
   
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#727272';
   ctx.fillRect(0, 0, targetSize, targetSize);
   ctx.drawImage(image, padX, padY, newWidth, newHeight);
   
@@ -233,103 +246,15 @@ function preprocessImage(image) {
   return { tensor: float32Data, scale, padX, padY };
 }
 
-function nms(boxes, scores, iouThreshold) {
-  const indices = [];
-  const sortedIndices = scores
-    .map((score, index) => ({ score, index }))
-    .sort((a, b) => b.score - a.score)
-    .map(item => item.index);
-  
-  while (sortedIndices.length > 0) {
-    const current = sortedIndices.shift();
-    indices.push(current);
-    
-    const remaining = [];
-    for (const idx of sortedIndices) {
-      const iou = calculateIoU(boxes[current], boxes[idx]);
-      if (iou < iouThreshold) {
-        remaining.push(idx);
-      }
-    }
-    sortedIndices.length = 0;
-    sortedIndices.push(...remaining);
-  }
-  
-  return indices;
-}
-
-function calculateIoU(box1, box2) {
-  const x1 = Math.max(box1.x, box2.x);
-  const y1 = Math.max(box1.y, box2.y);
-  const x2 = Math.min(box1.x + box1.width, box2.x + box2.width);
-  const y2 = Math.min(box1.y + box1.height, box2.y + box2.height);
-  
-  if (x2 < x1 || y2 < y1) return 0;
-  
-  const intersection = (x2 - x1) * (y2 - y1);
-  const area1 = box1.width * box1.height;
-  const area2 = box2.width * box2.height;
-  const union = area1 + area2 - intersection;
-  
-  return intersection / union;
-}
-
 function parseOutput(output, confThreshold, iouThreshold, scale, padX, padY) {
-  const detections = [];
-  const numDetections = output.dims[2];
-  const data = output.data;
-  
-  const boxes = [];
-  const scores = [];
-  const classIds = [];
-  
-  for (let i = 0; i < numDetections; i++) {
-    const centerX = data[i];
-    const centerY = data[ numDetections + i];
-    const width = data[2 * numDetections + i];
-    const height = data[3 * numDetections + i];
-    
-    let maxScore = 0;
-    let classId = 0;
-    
-    for (let c = 4; c < 84; c++) {
-      const score = data[c * numDetections + i];
-      if (score > maxScore) {
-        maxScore = score;
-        classId = c - 4;
-      }
-    }
-    
-    if (maxScore > confThreshold) {
-      const x = (centerX - padX) / scale;
-      const y = (centerY - padY) / scale;
-      const w = width / scale;
-      const h = height / scale;
-      
-      boxes.push({
-        x: x - w / 2,
-        y: y - h / 2,
-        width: w,
-        height: h
-      });
-      scores.push(maxScore);
-      classIds.push(classId);
-    }
-  }
-  
-  const keepIndices = nms(boxes, scores, iouThreshold);
-  
-  for (const idx of keepIndices) {
-    detections.push({
-      classId: classIds[idx],
-      className: COCO_CLASSES[classIds[idx]] || 'unknown',
-      confidence: scores[idx],
-      bbox: boxes[idx],
-      color: COLORS[classIds[idx] % COLORS.length]
-    });
-  }
-  
-  return detections;
+  return DetectionCore.parseOutput(output, {
+    confidence: confThreshold, iou: iouThreshold, scale, padX, padY,
+    width: originalImageSize.width, height: originalImageSize.height
+  }).map(item => ({
+    ...item,
+    className: COCO_CLASSES[item.classId],
+    color: COLORS[item.classId % COLORS.length]
+  }));
 }
 
 function drawDetections(image, detections) {
@@ -393,13 +318,15 @@ function displayDetectionList(detections) {
 }
 
 async function runDetection() {
-  if (!currentImage || !model) {
+  if (!currentImage || !model || detecting || modelLoading) {
     showToast('请先上传图片', 'error');
     return;
   }
   
+  detecting = true;
+  refreshDetectButton();
   detectBtn.classList.add('loading');
-  detectBtn.querySelector('.btn-text').textContent = '检测中...';
+  detectBtn.querySelector('.btn-text').textContent = '检测中 / Detecting…';
   progressContainer.classList.add('active');
   
   const startTime = performance.now();
@@ -410,7 +337,7 @@ async function runDetection() {
     
     updateProgress(40, '执行模型推理...');
     const inputTensor = new ort.Tensor('float32', tensor, [1, 3, 640, 640]);
-    const results = await model.run({ images: inputTensor });
+    const results = await model.run({ [model.inputNames[0]]: inputTensor });
     
     updateProgress(70, '解析检测结果...');
     const output = results[Object.keys(results)[0]];
@@ -440,8 +367,10 @@ async function runDetection() {
     showToast('检测失败: ' + error.message, 'error');
     updateProgress(0, '检测失败');
   } finally {
+    detecting = false;
+    refreshDetectButton();
     detectBtn.classList.remove('loading');
-    detectBtn.querySelector('.btn-text').textContent = '开始检测';
+    detectBtn.querySelector('.btn-text').textContent = '开始检测 / Detect';
     
     setTimeout(() => {
       progressContainer.classList.remove('active');
@@ -459,6 +388,9 @@ function downloadResult() {
 }
 
 function resetDetection() {
+  if (detecting) return;
+  imageVersion++;
+  imageInput.value = '';
   currentImage = null;
   fileInfo.classList.remove('active');
   detectBtn.disabled = true;
@@ -503,6 +435,8 @@ function init() {
   });
   
   removeBtn.addEventListener('click', () => {
+    if (detecting) return;
+    imageVersion++;
     currentImage = null;
     fileInfo.classList.remove('active');
     detectBtn.disabled = true;
@@ -517,16 +451,10 @@ function init() {
     iouValue.textContent = parseFloat(e.target.value).toFixed(2);
   });
   
-  detectBtn.addEventListener('click', async () => {
-    if (!modelLoaded) {
-      progressContainer.classList.add('active');
-      await loadModel();
-    }
-    if (modelLoaded) {
-      await runDetection();
-    }
-  });
-  
+  modelInput.addEventListener('change', event => loadModel(event.currentTarget.files[0]));
+  detectBtn.addEventListener('click', runDetection);
+  refreshDetectButton();
+
   downloadBtn.addEventListener('click', downloadResult);
   resetBtn.addEventListener('click', resetDetection);
   

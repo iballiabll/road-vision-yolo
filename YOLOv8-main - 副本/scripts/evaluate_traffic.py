@@ -52,23 +52,7 @@ def main():
 
 
 def load_yolo(model_path):
-    try:
-        return YOLO(model_path)
-    except Exception as exc:
-        if "weights_only" not in str(exc) or not Path(model_path).exists():
-            raise
-
-        original_torch_load = torch.load
-
-        def torch_load_compat(*args, **kwargs):
-            kwargs.setdefault("weights_only", False)
-            return original_torch_load(*args, **kwargs)
-
-        torch.load = torch_load_compat
-        try:
-            return YOLO(model_path)
-        finally:
-            torch.load = original_torch_load
+    return YOLO(model_path)
 
 
 if __name__ == "__main__":

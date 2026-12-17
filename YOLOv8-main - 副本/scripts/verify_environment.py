@@ -65,8 +65,11 @@ def check_assets(config):
     print("[3/5] 检查模型与输出目录")
     model_path = ROOT / config.get("model_path", "yolov8n.pt")
     if not model_path.exists():
-        raise FileNotFoundError(f"模型文件不存在: {model_path}")
-    print(f"  OK  模型文件: {model_path.relative_to(ROOT)}")
+        if model_path.name != "yolov8n.pt":
+            raise FileNotFoundError(f"模型文件不存在: {model_path}")
+        print("  INFO  默认官方模型将在首次运行时获取 / Default weights download on first run")
+    else:
+        print(f"  OK  模型文件: {model_path.name}")
 
     output_dir = ROOT / config.get("output_dir", "检测结果")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -90,25 +93,8 @@ def check_tkinter():
 
 def check_model(model_path):
     print("[5/5] 检查 YOLO 权重加载")
-    import torch
     from ultralytics import YOLO
-
-    try:
-        YOLO(str(model_path))
-    except Exception as exc:
-        if "weights_only" not in str(exc):
-            raise
-        original_torch_load = torch.load
-
-        def torch_load_compat(*args, **kwargs):
-            kwargs.setdefault("weights_only", False)
-            return original_torch_load(*args, **kwargs)
-
-        torch.load = torch_load_compat
-        try:
-            YOLO(str(model_path))
-        finally:
-            torch.load = original_torch_load
+    YOLO(str(model_path))
     print("  OK  YOLO 模型加载成功")
 
 

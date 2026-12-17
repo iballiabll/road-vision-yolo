@@ -21,6 +21,7 @@ import os
 import json
 import sys
 from datetime import datetime
+from pathlib import Path
 from collections import deque
 import time
 import math
@@ -47,6 +48,8 @@ except ImportError as e:
     input("\n按回车键退出...")
     exit()
 
+
+ROOT = Path(__file__).resolve().parent
 
 DEFAULT_CONFIG = {
     "model_path": "yolov8n.pt",
@@ -175,6 +178,7 @@ def merge_config(base, override):
 
 
 def load_config(config_path="configs/traffic_config.json"):
+    config_path = ROOT / config_path
     if not os.path.exists(config_path):
         return DEFAULT_CONFIG
     try:
@@ -531,10 +535,11 @@ class SmartTrafficSystem:
         self.model = None
         self.cap = None
         self.running = False
+        self.detect_thread = None
         self.video_path = None
         self.source_type = "video"
         self.confidence = float(self.config.get("confidence", 0.3))
-        self.model_path = self.config.get("model_path", "yolov8n.pt")
+        self.model_path = str(ROOT / self.config.get("model_path", "yolov8n.pt"))
         self.tracker = self.create_tracker()
         
         # 真实物体尺寸（用于距离估算）
@@ -566,7 +571,7 @@ class SmartTrafficSystem:
         self.demo_mode_buttons = {}
         
         # 保存路径
-        self.output_dir = self.config.get("output_dir", "检测结果")
+        self.output_dir = str(ROOT / self.config.get("output_dir", "检测结果"))
         os.makedirs(self.output_dir, exist_ok=True)
         
         # 数据统计
@@ -659,25 +664,8 @@ class SmartTrafficSystem:
             messagebox.showerror("错误", f"模型加载失败: {e}")
 
     def safe_load_yolo(self, model_path):
-        """兼容 PyTorch 2.6+ 与旧版 ultralytics 的本地权重加载。"""
-        try:
-            return YOLO(model_path)
-        except Exception as e:
-            if "weights_only" not in str(e) or not os.path.exists(model_path):
-                raise
-
-            print("⚠️ 当前 PyTorch/ultralytics 组合触发 weights_only 兼容问题，按本地可信权重方式重试。")
-            original_torch_load = torch.load
-
-            def torch_load_compat(*args, **kwargs):
-                kwargs.setdefault("weights_only", False)
-                return original_torch_load(*args, **kwargs)
-
-            torch.load = torch_load_compat
-            try:
-                return YOLO(model_path)
-            finally:
-                torch.load = original_torch_load
+        """Load weights using the installed Ultralytics implementation."""
+        return YOLO(model_path)
 
     def create_metric_group(self, parent, title, accent_color, items):
         group = tk.LabelFrame(
@@ -1561,6 +1549,8 @@ class SmartTrafficSystem:
         return True
     
     def start_detection(self):
+        if self.detect_thread is not None and self.detect_thread.is_alive():
+            return
         """开始检测"""
         if self.source_type != "camera" and not self.video_path:
             messagebox.showwarning("提示", "请先上传视频")
@@ -2086,16 +2076,12 @@ class SmartTrafficSystem:
             self.save_path_label.config(text=save_info, fg='#00ff88')
     
     def stop_detection(self):
-        """停止检测"""
+        """Request stop; the worker owns and releases the video capture."""
         self.running = False
-        self.update_warning("⏹️ 检测已停止")
-        
-        if self.cap:
-            self.cap.release()
-        
-        self.reset_buttons()
-        self.btn_report.config(state='normal')
-    
+        self.btn_stop.config(state='disabled')
+        self.update_warning("⏹️ 正在停止检测 / Stopping detection")
+        # The worker's finally block resets buttons after it releases resources.
+
     def reset_buttons(self):
         """重置按钮"""
         if threading.get_ident() != self.ui_thread_id:

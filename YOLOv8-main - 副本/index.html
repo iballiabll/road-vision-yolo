@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YOLO 目标检测 - iball</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Road Vision · YOLO 目标检测</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort.min.js"></script>
 </head>
@@ -19,11 +16,11 @@
         <span class="logo-i">i</span><span class="logo-ball">ball</span>
       </div>
       <div class="nav-title">
-        <span class="gradient-text">YOLO 纯前端检测系统</span>
+        <span class="gradient-text">YOLO 目标检测 / Object Detection</span>
       </div>
       <div class="nav-badge">
         <span class="badge-dot"></span>
-        <span>浏览器本地运行</span>
+        <span>本地运行 / Local</span>
       </div>
     </div>
   </nav>
@@ -32,34 +29,34 @@
     <section class="hero">
       <div class="hero-content">
         <h1 class="hero-title">
-          <span class="title-line">AI 目标检测</span>
-          <span class="title-line highlight">完全在浏览器中运行</span>
+          <span class="title-line">AI 目标检测 / Object Detection</span>
+          <span class="title-line highlight">浏览器本地推理 / In-browser inference</span>
         </h1>
         <p class="hero-subtitle">
-          无需后端服务器 · 隐私安全 · 极速响应 · 一键部署
+          本地读取图片和 ONNX 模型 / Local image and ONNX model processing
         </p>
         <div class="hero-features">
           <div class="feature-item">
             <div class="feature-icon">⚡</div>
-            <span>本地推理</span>
+            <span>本地推理 / Local inference</span>
           </div>
           <div class="feature-item">
             <div class="feature-icon">🔒</div>
-            <span>隐私保护</span>
+            <span>本地文件 / Local files</span>
           </div>
           <div class="feature-item">
             <div class="feature-icon">🚀</div>
-            <span>零配置</span>
+            <span>无需服务器 / No backend</span>
           </div>
           <div class="feature-item">
             <div class="feature-icon">🎯</div>
-            <span>80+类别</span>
+            <span>80 类 / 80 classes</span>
           </div>
         </div>
       </div>
       <div class="scroll-indicator">
         <div class="scroll-arrow"></div>
-        <span>开始使用</span>
+        <span>开始使用 / Get started</span>
       </div>
     </section>
 
@@ -73,9 +70,14 @@
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
           </div>
-          <h2>上传图片</h2>
+          <h2>选择模型和图片 / Model &amp; Image</h2>
         </div>
         
+        <div class="model-picker" style="margin: 0 0 1rem; line-height: 1.8">
+          <label for="modelInput">本地 YOLOv8 ONNX 模型 / Local model (.onnx)</label><br>
+          <input id="modelInput" type="file" accept=".onnx"><br>
+          <span id="modelStatus" role="status">选择官方导出的 640×640 COCO 模型 / Select an exported model</span>
+        </div>
         <div class="upload-zone" id="uploadZone">
           <div class="upload-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -84,8 +86,8 @@
               <polyline points="21 15 16 10 5 21"/>
             </svg>
           </div>
-          <p class="upload-text">拖拽图片到此处或点击选择</p>
-          <p class="upload-hint">支持 JPG、PNG、WebP 格式</p>
+          <p class="upload-text">拖拽图片到此处或点击选择 / Drop or select image</p>
+          <p class="upload-hint">JPG · PNG · WebP</p>
           <input type="file" id="imageInput" accept="image/*" hidden>
         </div>
 
@@ -116,19 +118,19 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </div>
-          <h2>检测设置</h2>
+          <h2>检测设置 / Settings</h2>
         </div>
 
         <div class="settings-grid">
           <div class="setting-item">
-            <label>置信度阈值</label>
+            <label>置信度 / Confidence</label>
             <div class="slider-container">
               <input type="range" id="confThreshold" min="0.1" max="0.9" step="0.05" value="0.5">
               <span class="slider-value" id="confValue">0.50</span>
             </div>
           </div>
           <div class="setting-item">
-            <label>IoU 阈值</label>
+            <label>IoU 阈值 / Threshold</label>
             <div class="slider-container">
               <input type="range" id="iouThreshold" min="0.1" max="0.9" step="0.05" value="0.45">
               <span class="slider-value" id="iouValue">0.45</span>
@@ -143,7 +145,7 @@
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
               </svg>
             </span>
-            <span class="btn-text">开始检测</span>
+            <span class="btn-text">开始检测 / Detect</span>
           </button>
         </div>
 
@@ -151,7 +153,7 @@
           <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
           </div>
-          <p class="progress-text" id="progressText">准备中...</p>
+          <p class="progress-text" id="progressText">准备中 / Preparing…</p>
         </div>
       </div>
     </section>
@@ -166,33 +168,33 @@
               <line x1="9" y1="21" x2="9" y2="9"/>
             </svg>
           </div>
-          <h2>检测结果</h2>
+          <h2>检测结果 / Results</h2>
         </div>
 
         <div class="result-stats" id="resultStats">
           <div class="stat-item">
             <span class="stat-value" id="totalDetections">0</span>
-            <span class="stat-label">检测目标</span>
+            <span class="stat-label">检测目标 / Objects</span>
           </div>
           <div class="stat-item">
             <span class="stat-value" id="inferenceTime">0</span>
-            <span class="stat-label">推理耗时(ms)</span>
+            <span class="stat-label">处理耗时 / Time (ms)</span>
           </div>
           <div class="stat-item">
             <span class="stat-value" id="imageDimensions">-</span>
-            <span class="stat-label">图片尺寸</span>
+            <span class="stat-label">图片尺寸 / Dimensions</span>
           </div>
         </div>
 
         <div class="canvas-container">
           <canvas id="resultCanvas"></canvas>
           <div class="canvas-placeholder" id="canvasPlaceholder">
-            <p>检测结果将在此显示</p>
+            <p>检测结果将在此显示 / Results appear here</p>
           </div>
         </div>
 
         <div class="detection-list" id="detectionList">
-          <h3>检测详情</h3>
+          <h3>检测详情 / Detections</h3>
           <div class="list-container" id="listContainer"></div>
         </div>
 
@@ -203,14 +205,14 @@
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <span>下载标注图</span>
+            <span>下载标注图 / Download</span>
           </button>
           <button class="reset-btn" id="resetBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="1 4 1 10 7 10"/>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
             </svg>
-            <span>重新检测</span>
+            <span>重新检测 / Reset</span>
           </button>
         </div>
       </div>
@@ -223,10 +225,10 @@
         <div class="logo">
           <span class="logo-i">i</span><span class="logo-ball">ball</span>
         </div>
-        <p class="footer-tagline">纯前端 AI 目标检测解决方案</p>
+        <p class="footer-tagline">浏览器目标检测 / Browser object detection</p>
       </div>
       <div class="footer-tech">
-        <h4>技术栈</h4>
+        <h4>技术栈 / Stack</h4>
         <div class="tech-tags">
           <span class="tech-tag">ONNX Runtime</span>
           <span class="tech-tag">YOLOv8</span>
@@ -235,10 +237,10 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <h4>免责声明</h4>
-        <p>本项目为个人学习使用，免费开源</p>
-        <p>不提供商用担保，商用责任自担</p>
-        <p>出现任何问题与作者无关</p>
+        <h4>使用说明 / Notes</h4>
+        <p>学习与实验项目 / Educational and experimental</p>
+        <p>请遵守模型许可 / Follow model licenses</p>
+        <p>结果需独立验证 / Verify results independently</p>
       </div>
     </div>
     <div class="footer-bottom">
@@ -250,6 +252,7 @@
     <span class="toast-message"></span>
   </div>
 
+  <script src="detection-core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

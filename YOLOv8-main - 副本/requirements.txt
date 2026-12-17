@@ -1,5 +1,5 @@
 # 智能交通检测系统依赖（比赛版）
-ultralytics>=8.3.0
+ultralytics>=8.3.100,<9
 opencv-python>=4.8.0
 numpy>=1.23.0
 pillow>=9.5.0

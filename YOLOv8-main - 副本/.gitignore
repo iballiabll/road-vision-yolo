@@ -12,4 +12,10 @@ runs/
 datasets/traffic/images/
 datasets/traffic/labels/
 models/*.pt
-!yolov8n.pt
+*.pt
+*.onnx
+*.env
+.env
+*.local.json
+*.mp4
+!road1.mp4
