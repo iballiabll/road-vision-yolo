@@ -19,5 +19,5 @@ The upstream libraries and models are governed by their own terms. Ensure any re
 
 - `docs/synthetic-input.png`: original synthetic test illustration for this release / 本次制作的合成测试图。
 - `docs/synthetic-result.png`: browser-produced annotation using mock detection tensors / 浏览器使用模拟检测张量绘制的标注测试图。
-- `YOLOv8-main - 副本/road1.mp4`: historical example video retained at the project owner's request. Original source and redistribution license are not recorded in the available project files. / 按项目作者要求保留的历史示例视频，现有项目文件未记录原始出处与转载许可。
+- `app/sample-road.mp4`: historical example video retained at the project owner's request. Original source and redistribution license are not recorded in the available project files. / 按项目作者要求保留的历史示例视频，现有项目文件未记录原始出处与转载许可。
 - `yolov8n.pt`: previously bundled weights are removed from the current release. Obtain official weights from Ultralytics. / 当前版本取消直接分发原仓库预训练权重，请通过 Ultralytics 官方途径取得。

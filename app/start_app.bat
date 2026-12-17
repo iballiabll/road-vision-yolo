@@ -6,7 +6,7 @@ set PYTHONUTF8=1
 cd /d "%~dp0"
 
 echo =============================================
-echo    路眼 - 智能交通检测系统
+echo    Road Vision YOLO
 echo =============================================
 echo.
 
@@ -16,7 +16,7 @@ if exist ".venv\Scripts\python.exe" (
     where python > nul 2> nul
     if errorlevel 1 (
         echo [错误] 未找到 Python，且项目 .venv 不存在。
-        echo 请先运行：一键部署环境.bat
+        echo 请先运行：setup_env.bat
         pause
         exit /b 1
     )
@@ -29,7 +29,7 @@ if errorlevel 1 (
     echo.
     echo [提示] 环境不完整，自动执行一键部署环境...
     set SKIP_FINAL_PAUSE=1
-    call "%~dp0一键部署环境.bat"
+    call "%~dp0setup_env.bat"
     if errorlevel 1 (
         echo [错误] 自动部署失败，请根据上方提示处理。
         pause
@@ -41,7 +41,7 @@ if errorlevel 1 (
 
 echo.
 echo [2/2] 启动系统 ...
-%PYTHON_EXE% "智能交通检测系统_比赛版.py"
+%PYTHON_EXE% "traffic_detector.py"
 
 echo.
 echo 程序已退出。

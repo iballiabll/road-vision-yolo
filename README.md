@@ -1,8 +1,8 @@
-# Road Vision · 路眼 YOLO Object Detection
+# Road Vision YOLO
 
 [简体中文](README.zh-CN.md) · [Credits / 来源与致谢](THIRD_PARTY.md)
 
-A YOLOv8 project for traffic-scene detection and general image object detection. It contains a browser-only ONNX demo, a Python desktop application for video and camera workflows, and training and evaluation scripts for the original traffic dataset configuration.
+**Road Vision YOLO** is a computer vision toolkit for object detection and traffic-scene analysis. Its browser application runs YOLOv8 inference through ONNX Runtime Web on selected images. Its Python desktop application processes video or camera frames with Ultralytics and OpenCV, follows objects across frames, estimates motion, and exports annotated media and structured reports. Training and evaluation tools support authorized custom datasets.
 
 ## Highlights
 
@@ -28,7 +28,7 @@ Then run:
 python -m http.server 8080
 ```
 
-Open http://127.0.0.1:8080/YOLOv8-main%20-%20%E5%89%AF%E6%9C%AC/ and choose the exported `yolov8n.onnx` and an image. Click **Detect**. The parser supports standard 84-channel COCO outputs in either orientation. Custom class counts require adapting the parser and labels.
+Open http://127.0.0.1:8080/app/ and choose the exported `yolov8n.onnx` and an image. Click **Detect**. The parser supports standard 84-channel COCO outputs in either orientation. Custom class counts require adapting the parser and labels.
 
 ![Synthetic traffic image](docs/synthetic-input.png)
 
@@ -40,17 +40,17 @@ The annotated image was produced by the browser integration test using a simulat
 
 ## Desktop application
 
-Visit the original project folder `YOLOv8-main - 副本` and set up a fresh environment:
+Open the `app/` directory and create a Python environment.
 
 ```powershell
-cd "YOLOv8-main - 副本"
+cd "app"
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\verify_environment.py
-.\.venv\Scripts\python.exe 智能交通检测系统_比赛版.py
+.\.venv\Scripts\python.exe traffic_detector.py
 ```
 
-The default model is obtained by Ultralytics. You can also place an official, trusted `yolov8n.pt` in the same project folder. Select your own video, the existing `road1.mp4` example or explicitly open the camera. Output reports and captures are saved locally under the configured output directory. Camera operation requires user selection.
+On Windows, `app/setup_env.bat` installs dependencies and `app/start_app.bat` opens the desktop application. The default model is obtained by Ultralytics. You can also place an official, trusted `yolov8n.pt` in the same project folder. Select your own video, the existing `sample-road.mp4` example or explicitly open the camera. Output reports and captures are saved locally under the configured output directory. Camera operation requires user selection.
 
 ## Train and evaluate
 
@@ -62,6 +62,18 @@ python scripts/evaluate_traffic.py --weights runs/traffic/yolov8n_traffic/weight
 ```
 
 For the desktop application, speed estimates require camera and scale calibration. Detection, distance, motion and risk outputs are experimental and should not be relied on for road safety or driving decisions.
+
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| `app/index.html` and `app/app.js` | Browser image detection interface |
+| `app/detection-core.js` | COCO tensor decoding, NMS and coordinate restoration |
+| `app/traffic_detector.py` | Desktop video and camera processing, tracking and reports |
+| `app/configs/` and `app/datasets/` | Detector settings and dataset schema |
+| `app/scripts/` | Training, evaluation and environment checks |
+| `docs/` | Synthetic test input and annotated preview |
+| `tests/` | Automated JavaScript regression tests |
 
 ## Verify
 

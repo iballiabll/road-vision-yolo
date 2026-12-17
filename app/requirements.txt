@@ -1,4 +1,4 @@
-# 智能交通检测系统依赖（比赛版）
+# Road Vision YOLO dependencies
 ultralytics>=8.3.100,<9
 opencv-python>=4.8.0
 numpy>=1.23.0

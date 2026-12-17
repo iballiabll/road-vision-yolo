@@ -1,6 +1,6 @@
 {
   "model_path": "yolov8n.pt",
-  "output_dir": "检测结果",
+  "output_dir": "outputs",
   "confidence": 0.3,
   "input": {
     "camera_index": 0,

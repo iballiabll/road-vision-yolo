@@ -1,4 +1,4 @@
-"""Train a traffic-scene YOLO model for the competition project."""
+"""Train a traffic-scene YOLO model for Road Vision YOLO."""
 
 import argparse
 from pathlib import Path

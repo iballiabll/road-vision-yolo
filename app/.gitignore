@@ -4,10 +4,8 @@ __pycache__/
 *.pyc
 
 runs/
-检测结果/*.mp4
-检测结果/*.jpg
-检测结果/*.json
-检测结果/*.txt
+outputs/
+检测结果/
 
 datasets/traffic/images/
 datasets/traffic/labels/
@@ -18,4 +16,4 @@ models/*.pt
 .env
 *.local.json
 *.mp4
-!road1.mp4
+!sample-road.mp4

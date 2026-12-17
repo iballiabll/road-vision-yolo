@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-智能交通检测系统 - 比赛专用版（增强版）
+Road Vision YOLO
 功能：
 - 车辆检测（car, truck, bus, motorcycle, bicycle）
 - 行人检测（person）
@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parent
 
 DEFAULT_CONFIG = {
     "model_path": "yolov8n.pt",
-    "output_dir": "检测结果",
+    "output_dir": "outputs",
     "confidence": 0.3,
     "input": {
         "camera_index": 0,
@@ -518,11 +518,11 @@ class VehicleTracker:
 
 
 class SmartTrafficSystem:
-    """智能交通检测系统"""
+    """Road Vision YOLO desktop application."""
     def __init__(self):
         self.window = tk.Tk()
         self.ui_thread_id = threading.get_ident()
-        self.window.title("路眼")
+        self.window.title("Road Vision YOLO")
         self.window.geometry("1600x950")
         self.window.configure(bg='#0f172a')
         self.window.state('zoomed')
@@ -571,7 +571,7 @@ class SmartTrafficSystem:
         self.demo_mode_buttons = {}
         
         # 保存路径
-        self.output_dir = str(ROOT / self.config.get("output_dir", "检测结果"))
+        self.output_dir = str(ROOT / self.config.get("output_dir", "outputs"))
         os.makedirs(self.output_dir, exist_ok=True)
         
         # 数据统计
@@ -831,7 +831,7 @@ class SmartTrafficSystem:
         
         title = tk.Label(
             title_frame,
-            text="路眼：道路识别系统",
+            text="Road Vision YOLO",
             font=("Microsoft YaHei", 28, "bold"),
             bg='#0f172a',
             fg='#f8fafc'
@@ -1644,7 +1644,7 @@ class SmartTrafficSystem:
                 width, height = self.camera_width, self.camera_height
 
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            video_prefix = "摄像头检测视频" if self.source_type == "camera" else "检测视频"
+            video_prefix = "camera_detection" if self.source_type == "camera" else "video_detection"
             video_filename = f"{video_prefix}_{timestamp}.mp4"
             video_path = os.path.join(self.output_dir, video_filename)
 
@@ -1712,7 +1712,7 @@ class SmartTrafficSystem:
                 if frame_count % screenshot_interval == 0:
                     screenshot_path = os.path.join(
                         self.output_dir,
-                        f"截图_{timestamp}_{frame_count}.jpg"
+                        f"capture_{timestamp}_{frame_count}.jpg"
                     )
                     cv2.imwrite(screenshot_path, annotated_frame)
                     self.stats['saved_screenshots'].append(screenshot_path)
@@ -2064,7 +2064,7 @@ class SmartTrafficSystem:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         screenshot_path = os.path.join(
             self.output_dir, 
-            f"手动截图_{timestamp}.jpg"
+            f"manual_capture_{timestamp}.jpg"
         )
         
         if hasattr(self, 'current_frame'):
@@ -2164,7 +2164,7 @@ class SmartTrafficSystem:
             }
         }
         
-        report_filename = f"检测报告_{timestamp}.json"
+        report_filename = f"detection_report_{timestamp}.json"
         report_path = os.path.join(self.output_dir, report_filename)
         
         with open(report_path, 'w', encoding='utf-8') as f:
@@ -2172,7 +2172,7 @@ class SmartTrafficSystem:
         
         txt_report = f"""
 ========================================
-        路眼：智能交通检测系统 - 检测报告
+        Road Vision YOLO — Detection Report
 ========================================
 
 检测时间: {timestamp}
@@ -2245,7 +2245,7 @@ ROI过滤: {self.roi_config.get("enabled", True)}
 ========================================
 """
         
-        txt_path = os.path.join(self.output_dir, f"检测报告_{timestamp}.txt")
+        txt_path = os.path.join(self.output_dir, f"detection_report_{timestamp}.txt")
         with open(txt_path, 'w', encoding='utf-8') as f:
             f.write(txt_report)
         

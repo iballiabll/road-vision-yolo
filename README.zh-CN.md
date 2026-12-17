@@ -1,8 +1,8 @@
-# 路眼 · YOLO 智能交通目标检测
+# Road Vision YOLO
 
 [English](README.md) · [来源及致谢](THIRD_PARTY.md)
 
-基于 YOLOv8 的目标检测与交通场景分析项目，包含浏览器 ONNX 图片检测、Python 桌面视频与摄像头检测工具，以及原交通数据集配置的训练和评估脚本。
+**Road Vision YOLO** 是一款基于 YOLOv8 的目标检测与道路场景分析工具。网页版通过 ONNX Runtime Web 在浏览器内进行图片目标检测；桌面版使用 Ultralytics 与 OpenCV 处理视频和摄像头画面，支持跨帧目标跟踪、相对运动分析和检测报告导出，并提供自定义交通数据集的训练及评估工具。
 
 ## 功能
 
@@ -26,7 +26,7 @@ yolo export model=yolov8n.pt format=onnx imgsz=640 opset=12 dynamic=False simpli
 python -m http.server 8080
 ```
 
-打开 http://127.0.0.1:8080/YOLOv8-main%20-%20%E5%89%AF%E6%9C%AC/，选择导出的 `yolov8n.onnx` 和待检测图像，再点击「开始检测」。ONNX Runtime Web 运行库从固定版本 CDN 加载，实际图片与模型由浏览器本地处理。支持标准 COCO 84 通道输出的两种排列，自定义类别模型需调整解析和标签。
+打开 http://127.0.0.1:8080/app/，选择导出的 `yolov8n.onnx` 和待检测图像，再点击「开始检测」。ONNX Runtime Web 运行库从固定版本 CDN 加载，实际图片与模型由浏览器本地处理。支持标准 COCO 84 通道输出的两种排列，自定义类别模型需调整解析和标签。
 
 ![人工生成的交通测试图](docs/synthetic-input.png)
 
@@ -41,14 +41,14 @@ python -m http.server 8080
 进入原项目目录并安装依赖。
 
 ```powershell
-cd "YOLOv8-main - 副本"
+cd "app"
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\verify_environment.py
-.\.venv\Scripts\python.exe 智能交通检测系统_比赛版.py
+.\.venv\Scripts\python.exe traffic_detector.py
 ```
 
-默认权重通过 Ultralytics 获取，也可将可信的官方 `yolov8n.pt` 放在项目文件夹。可选取本地视频、原项目的 `road1.mp4` 示例视频，也可以主动打开摄像头。检测报告和标注截图在所配置的目录本地保存。
+Windows 用户也可以运行 `app/setup_env.bat` 安装依赖，再运行 `app/start_app.bat` 启动应用。默认权重通过 Ultralytics 获取，也可将可信的官方 `yolov8n.pt` 放在项目文件夹。可选取本地视频、原项目的 `sample-road.mp4` 示例视频，也可以主动打开摄像头。检测报告和标注截图在所配置的目录本地保存。
 
 ## 自定义训练与评估
 
@@ -60,6 +60,18 @@ python scripts/evaluate_traffic.py --weights runs/traffic/yolov8n_traffic/weight
 ```
 
 桌面端车速估算需要校准相机与实际尺度，检测、距离、运动与风险分析均为实验性辅助数据，不能用于实际驾驶或道路安全决策。
+
+## 项目结构
+
+| 路径 | 用途 |
+| --- | --- |
+| `app/index.html` 和 `app/app.js` | 网页图片检测界面 |
+| `app/detection-core.js` | COCO 输出解析、非极大值抑制及坐标还原 |
+| `app/traffic_detector.py` | 桌面视频检测、目标跟踪和报告导出 |
+| `app/configs/` 和 `app/datasets/` | 检测配置与数据集格式 |
+| `app/scripts/` | 训练、评估与环境检查 |
+| `docs/` | 合成测试图和标注演示 |
+| `tests/` | JavaScript 自动化回归测试 |
 
 ## 测试
 

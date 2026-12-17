@@ -16,7 +16,7 @@ def parse_args():
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--device", default=None, help="Examples: cpu, 0, 0,1")
-    parser.add_argument("--output", default="检测结果/evaluation_metrics.json")
+    parser.add_argument("--output", default="outputs/evaluation_metrics.json")
     return parser.parse_args()
 
 

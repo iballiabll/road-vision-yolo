@@ -6,7 +6,7 @@ set PYTHONUTF8=1
 cd /d "%~dp0"
 
 echo =============================================
-echo    路眼 - 一键部署环境
+echo    Road Vision YOLO - Environment setup
 echo =============================================
 echo.
 
@@ -58,7 +58,7 @@ if errorlevel 1 (
 
 echo.
 echo =============================================
-echo 环境部署完成。后续启动请运行：一键启动系统.bat
+echo 环境部署完成。后续启动请运行：start_app.bat
 echo =============================================
 if /I "%SKIP_FINAL_PAUSE%"=="1" exit /b 0
 pause

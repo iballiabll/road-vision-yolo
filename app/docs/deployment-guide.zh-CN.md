@@ -1,12 +1,12 @@
-# 路眼：智能交通检测系统完整部署与使用手册
+# Road Vision YOLO — 部署与使用手册
 
 版本日期：2026-05-07
 
 ## 1. 项目定位
 
-本项目面向全国人工智能创新赛演示场景，主题保持为“道路交通目标识别与风险预警”。系统基于 YOLOv8 完成车辆、行人和道路标志目标检测，并叠加多目标跟踪、AI 运动状态分析、本车主体状态判断、行人视角避险、横穿风险预警、检测结果保存和自动报告生成。
+Road Vision YOLO 面向道路交通目标识别、视频理解与实验性风险分析。系统基于 YOLOv8 完成车辆、行人和道路标志目标检测，并叠加多目标跟踪、AI 运动状态分析、本车主体状态判断、行人视角避险、横穿风险预警、检测结果保存和自动报告生成。
 
-核心目标不是只做一个目标检测 demo，而是形成一个可讲清楚技术路线、可现场演示、可生成结果材料的完整智能交通感知系统。
+核心目标不是只做一个目标检测 demo，而是形成一个可讲清楚技术路线、可交互演示、可生成结果材料的完整智能交通感知系统。
 
 ## 2. 当前功能清单
 
@@ -27,16 +27,13 @@
 ## 3. 项目目录
 
 ```text
-YOLOv8-main/
-  智能交通检测系统_比赛版.py      主程序
-  yolov8n.pt                      默认 YOLOv8 权重
-  road1.mp4                       示例视频
+app/
+  traffic_detector.py      主程序
+  yolov8n.pt                      本地取得的官方 YOLOv8 权重（未随仓库分发）
+  sample-road.mp4                       示例视频
   requirements.txt                Python 依赖
-  一键部署环境.bat                 Windows 一键创建环境并安装依赖
-  一键启动系统.bat                 Windows 一键启动系统
-  setup_env.bat                   一键部署环境的英文入口
-  start_app.bat                   一键启动系统的英文入口
-  比赛启动.bat                    兼容旧入口，转到一键启动
+  setup_env.bat                 Windows 一键创建环境并安装依赖
+  start_app.bat                 Windows 一键启动系统
   configs/
     traffic_config.json           系统配置
   datasets/
@@ -46,10 +43,10 @@ YOLOv8-main/
     evaluate_traffic.py           评估脚本
     verify_environment.py         环境检查脚本
   docs/
-    项目完整部署与使用手册.md       本文档
-    国赛升级说明.md
-    数据集标注规范.md
-  检测结果/                       输出目录
+    deployment-guide.zh-CN.md       本文档
+    development-notes.zh-CN.md
+    dataset-labeling.zh-CN.md
+  outputs/                       输出目录
 ```
 
 ## 4. 环境要求
@@ -69,17 +66,17 @@ YOLOv8-main/
 
 - CPU 环境可以运行演示，但实时 FPS 会受机器性能影响。
 - GPU 环境建议按 CUDA 版本单独安装对应 PyTorch，再运行项目依赖安装。
-- 当前项目自带 `yolov8n.pt`，无网络时也能加载默认模型。
+- 首次运行时通过 Ultralytics 获取默认官方权重；已下载的可信本地权重可用于离线运行。
 
 ## 5. 一键部署流程
 
 第一次使用时，在项目根目录双击：
 
 ```text
-一键部署环境.bat
+setup_env.bat
 ```
 
-如果比赛机对中文文件名支持不好，双击：
+也可双击：
 
 ```text
 setup_env.bat
@@ -100,7 +97,7 @@ setup_env.bat
 部署完成后，在项目根目录双击：
 
 ```text
-一键启动系统.bat
+start_app.bat
 ```
 
 或使用英文入口：
@@ -114,9 +111,9 @@ start_app.bat
 1. 优先使用 `.venv` 中的 Python。
 2. 快速验证依赖和项目资产。
 3. 如果环境不完整，自动调用一键部署脚本修复环境。
-4. 启动 `智能交通检测系统_比赛版.py`。
+4. 启动 `traffic_detector.py`。
 
-旧入口 `比赛启动.bat` 已保留，会转到新版一键启动脚本。
+使用 `start_app.bat` 启动桌面应用。
 
 ## 7. 手动部署流程
 
@@ -132,7 +129,7 @@ python -m venv .venv
 手动启动：
 
 ```bat
-.venv\Scripts\python.exe 智能交通检测系统_比赛版.py
+.venv\Scripts\python.exe traffic_detector.py
 ```
 
 如果不使用虚拟环境，也可以直接使用系统 Python：
@@ -140,7 +137,7 @@ python -m venv .venv
 ```bat
 python -m pip install -r requirements.txt
 python scripts\verify_environment.py --load-model
-python 智能交通检测系统_比赛版.py
+python traffic_detector.py
 ```
 
 ## 8. 基本使用流程
@@ -297,7 +294,7 @@ class_id x_center y_center width height
 详细标注规范见：
 
 ```text
-docs/数据集标注规范.md
+docs/dataset-labeling.zh-CN.md
 ```
 
 ## 13. 模型训练
@@ -343,7 +340,7 @@ runs/traffic/yolov8n_traffic/
 评估结果会输出并保存到：
 
 ```text
-检测结果/evaluation_metrics.json
+outputs/evaluation_metrics.json
 ```
 
 关键指标：
@@ -360,7 +357,7 @@ runs/traffic/yolov8n_traffic/
 检测输出位于：
 
 ```text
-检测结果/
+outputs/
 ```
 
 包含：
@@ -374,7 +371,7 @@ runs/traffic/yolov8n_traffic/
 | `检测报告_*.json` | 结构化报告 |
 | `检测报告_*.txt` | 文本报告 |
 
-## 16. 比赛演示建议
+## 16. 演示建议
 
 推荐 5 分钟演示结构：
 
@@ -400,7 +397,7 @@ runs/traffic/yolov8n_traffic/
 运行：
 
 ```text
-一键部署环境.bat
+setup_env.bat
 ```
 
 或：
@@ -460,27 +457,27 @@ runs/traffic/yolov8n_traffic/
 
 ## 19. 后续优化方向
 
-如继续增强国赛竞争力，建议按优先级推进：
+如继续扩展项目，建议按优先级推进：
 
 1. 使用自采道路数据微调模型，提升小目标和夜间识别。
 2. 增加速度标定界面，允许用户在图像上点选已知长度。
 3. 引入更强跟踪器，例如 ByteTrack / BoT-SORT。
 4. 增加风险评分可解释面板，把风险原因结构化展示。
-5. 做轻量 Web 或大屏展示版，方便答辩投屏。
-6. 增加测试集评估报告，形成可量化比赛材料。
+5. 做轻量 Web 或大屏展示版，方便项目展示投屏。
+6. 增加测试集评估报告，形成可量化评估结果。
 
 ## 20. 快速命令汇总
 
 部署：
 
 ```bat
-一键部署环境.bat
+setup_env.bat
 ```
 
 启动：
 
 ```bat
-一键启动系统.bat
+start_app.bat
 ```
 
 环境验证：

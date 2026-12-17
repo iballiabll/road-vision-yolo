@@ -1,6 +1,6 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {parseOutput,nms,iou}=require("../YOLOv8-main - 副本/detection-core.js");
+const {parseOutput,nms,iou}=require("../app/detection-core.js");
 const options={confidence:.3,iou:.45,scale:1,padX:0,padY:0,width:640,height:480};
 function tensor(rows,first=true){
   const n=rows.length,data=new Float32Array(n*84);

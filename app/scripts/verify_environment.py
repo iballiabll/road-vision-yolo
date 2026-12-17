@@ -71,7 +71,7 @@ def check_assets(config):
     else:
         print(f"  OK  模型文件: {model_path.name}")
 
-    output_dir = ROOT / config.get("output_dir", "检测结果")
+    output_dir = ROOT / config.get("output_dir", "outputs")
     output_dir.mkdir(parents=True, exist_ok=True)
     probe = output_dir / ".write_test"
     probe.write_text("ok", encoding="utf-8")
@@ -101,7 +101,7 @@ def check_model(model_path):
 def main():
     args = parse_args()
     print("=============================================")
-    print(" 路眼项目环境检查")
+    print(" Road Vision YOLO environment check")
     print("=============================================")
     print(f"Python: {sys.version.split()[0]}")
     print(f"解释器: {sys.executable}")
