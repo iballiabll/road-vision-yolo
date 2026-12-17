@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Road Vision YOLO | User Guide</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="index.html">Road Vision YOLO</a>
+    <nav aria-label="Language / 语言"><a href="#zh">中文</a><a href="#en" lang="en">English</a><a href="index.html">返回检测 / Detect</a></nav>
+  </header>
+  <section id="zh" lang="zh-CN">
+    <p class="eyebrow">USER GUIDE</p>
+    <h1>使用说明</h1>
+    <p>根据需要选择浏览器图片检测或 Windows 桌面视频检测。</p>
+    <article>
+      <h2>1. 安装与模型</h2>
+      <p>下载项目后运行 <code>app/setup_env.bat</code> 安装依赖。在仓库根目录打开 PowerShell，用官方工具导出 80 类 COCO ONNX 模型并启动本地网页服务。</p>
+      <pre><code>.app.venvScriptsyolo.exe export model=app/yolov8n.pt format=onnx imgsz=640 opset=12 dynamic=False simplify=False
+.app.venvScriptspython.exe -m http.server 8080 --bind 127.0.0.1</code></pre>
+      <p>首次导出需要网络以获取官方权重。</p>
+    </article>
+    <article>
+      <h2>2. 网页图片检测</h2>
+      <ol><li>打开 <a href="index.html">检测页面</a>，选择导出的 <code>yolov8n.onnx</code>。</li><li>选择一张图片并设置置信度与 IoU 阈值。</li><li>点击「开始检测」，查看类别列表和标注框。</li><li>点击「下载」保存标注 PNG。</li></ol>
+      <p>图片与模型在浏览器内处理。ONNX Runtime Web 由固定版本 CDN 提供。</p>
+    </article>
+    <article>
+      <h2>3. 桌面视频检测</h2>
+      <p>运行 <code>app/start_app.bat</code>，上传自有视频或 <code>app/sample-road.mp4</code>，再点击「开始检测」。也可主动打开实时摄像头。检测结束后生成报告，默认文件保存在 <code>app/outputs/</code>。</p>
+      <p>更多配置、数据集训练及评估方法见 <a href="https://github.com/iballiabll/road-vision-yolo/blob/main/docs/user-guide.zh-CN.md">完整中文说明</a>。</p>
+    </article>
+  </section>
+  <section id="en" lang="en">
+    <p class="eyebrow">USER GUIDE</p>
+    <h1>Getting started</h1>
+    <p>Choose browser image detection or Windows desktop video detection.</p>
+    <article>
+      <h2>1. Install and export a model</h2>
+      <p>Download the project and run <code>app/setup_env.bat</code>. From the repository root, open PowerShell, export the official 80-class COCO model, then serve the project locally.</p>
+      <pre><code>.app.venvScriptsyolo.exe export model=app/yolov8n.pt format=onnx imgsz=640 opset=12 dynamic=False simplify=False
+.app.venvScriptspython.exe -m http.server 8080 --bind 127.0.0.1</code></pre>
+      <p>Network access is required the first time official model weights are downloaded.</p>
+    </article>
+    <article>
+      <h2>2. Detect objects in an image</h2>
+      <ol><li>Open the <a href="index.html">detection page</a> and choose the exported <code>yolov8n.onnx</code>.</li><li>Choose an image and set confidence and IoU thresholds.</li><li>Click <strong>Detect</strong> to view object labels and bounding boxes.</li><li>Click <strong>Download</strong> to save the annotated PNG.</li></ol>
+      <p>Image and model files are processed locally in the browser. ONNX Runtime Web is loaded from a pinned CDN URL.</p>
+    </article>
+    <article>
+      <h2>3. Desktop video detection</h2>
+      <p>Run <code>app/start_app.bat</code>, select a video or <code>app/sample-road.mp4</code> and start detection. The live camera can also be opened explicitly. Generate a report after detection completes; the default output folder is <code>app/outputs/</code>.</p>
+      <p>See the <a href="https://github.com/iballiabll/road-vision-yolo/blob/main/docs/user-guide.md">full English user guide</a> for configuration, datasets, training and evaluation.</p>
+    </article>
+  </section>
+  <footer>Road Vision YOLO · <a href="index.html">返回项目 / Back to detection</a></footer>
+</main>
+</body>
+</html>

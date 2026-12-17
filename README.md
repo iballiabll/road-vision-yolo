@@ -1,88 +1,76 @@
 # Road Vision YOLO
 
-[简体中文](README.zh-CN.md) · [Credits / 来源与致谢](THIRD_PARTY.md)
+[简体中文](README.zh-CN.md) · [User guide](docs/user-guide.md) · [Third-party credits](THIRD_PARTY.md)
 
-**Road Vision YOLO** is a computer vision toolkit for object detection and traffic-scene analysis. Its browser application runs YOLOv8 inference through ONNX Runtime Web on selected images. Its Python desktop application processes video or camera frames with Ultralytics and OpenCV, follows objects across frames, estimates motion, and exports annotated media and structured reports. Training and evaluation tools support authorized custom datasets.
+**Road Vision YOLO** is a computer vision toolkit for object detection and traffic-scene analysis. It combines a browser-based YOLOv8 ONNX application with a Windows desktop video processing application. The browser uses ONNX Runtime Web to detect objects in selected images; the desktop uses Ultralytics YOLO and OpenCV for video and camera detection, object tracking, motion analysis and local report export.
 
-## Highlights
+![Object detection display using simulated model output](docs/synthetic-result.png)
 
-- Browser-side image inference with a user-selected YOLOv8 COCO ONNX model. Images and model files are read locally.
-- Confidence and IoU thresholds, class-aware non-maximum suppression, coordinate clipping and downloadable annotated images.
-- Desktop detection of vehicles, pedestrians and selected traffic classes, with tracking, ROI settings, relative motion analysis and local reports.
-- Configurable training and validation scripts for a user-prepared labeled dataset.
+The illustration shows the browser annotation workflow using a simulated output tensor.
 
-## Browser demo
+## Features
 
-Install Node.js or Python and run a static web server in the project directory. The browser frontend loads the ONNX Runtime Web library from a pinned CDN URL; the image and model are processed in the browser.
+| Browser image detection | Desktop video detection |
+| --- | --- |
+| Local COCO ONNX model and image selection | Local video or camera input |
+| Confidence and IoU controls | Detection, tracking and ROI filtering |
+| Class-aware box suppression and coordinate restoration | Relative motion and calibrated speed estimation |
+| Annotated PNG download | Annotated video, snapshots and JSON/TXT reports |
 
-First prepare an official YOLOv8 COCO model in a Python environment with Ultralytics installed:
+Training and evaluation scripts also support independently prepared YOLO datasets.
 
-```sh
-python -m pip install "ultralytics>=8.3.100,<9"
-yolo export model=yolov8n.pt format=onnx imgsz=640 opset=12 dynamic=False simplify=False
-```
+## Quick start
 
-Then run:
+1. Clone or download the repository.
+2. On Windows, run `app/setup_env.bat` to install dependencies.
+3. Run `app/start_app.bat` to open the desktop application, or follow the browser model export instructions in the [user guide](docs/user-guide.md).
 
-```sh
-python -m http.server 8080
-```
-
-Open http://127.0.0.1:8080/app/ and choose the exported `yolov8n.onnx` and an image. Click **Detect**. The parser supports standard 84-channel COCO outputs in either orientation. Custom class counts require adapting the parser and labels.
-
-![Synthetic traffic image](docs/synthetic-input.png)
-
-The illustration is an original synthetic input fixture.
-
-![Browser output from simulated model tensor](docs/synthetic-result.png)
-
-The annotated image was produced by the browser integration test using a simulated output tensor; the confidence values are test inputs.
-
-## Desktop application
-
-Open the `app/` directory and create a Python environment.
+To serve the browser app after preparing the environment and model, run from the repository root:
 
 ```powershell
-cd "app"
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts\verify_environment.py
-.\.venv\Scripts\python.exe traffic_detector.py
+.\app\.venv\Scripts\python.exe -m http.server 8080 --bind 127.0.0.1
 ```
 
-On Windows, `app/setup_env.bat` installs dependencies and `app/start_app.bat` opens the desktop application. The default model is obtained by Ultralytics. You can also place an official, trusted `yolov8n.pt` in the same project folder. Select your own video, the existing `sample-road.mp4` example or explicitly open the camera. Output reports and captures are saved locally under the configured output directory. Camera operation requires user selection.
+Open [http://127.0.0.1:8080/app/](http://127.0.0.1:8080/app/) and use the built-in bilingual **Guide** link.
 
-## Train and evaluate
+Full installation, browser and desktop workflows, configuration, training, evaluation and troubleshooting are documented in the [English user guide](docs/user-guide.md) and [Chinese user guide](docs/user-guide.zh-CN.md).
 
-Provide your authorized images and YOLO format labels under the dataset directories, edit `datasets/traffic/data.yaml`, and run:
+## How it works
 
-```sh
-python scripts/train_traffic.py --data datasets/traffic/data.yaml --model yolov8n.pt
-python scripts/evaluate_traffic.py --weights runs/traffic/yolov8n_traffic/weights/best.pt
+```mermaid
+flowchart LR
+    A[Local image] --> B[ONNX Runtime Web]
+    B --> C[Decode boxes and NMS]
+    C --> D[Annotated PNG]
+    E[Video or camera] --> F[YOLOv8 and OpenCV]
+    F --> G[Tracking and motion analysis]
+    G --> H[Media and local reports]
 ```
 
-For the desktop application, speed estimates require camera and scale calibration. Detection, distance, motion and risk outputs are experimental and should not be relied on for road safety or driving decisions.
+The browser converts the image into the model's input tensor, applies the model, decodes confidence and boxes, and maps them back to image coordinates. The desktop application processes successive frames, matches detected objects and analyzes motion using optical flow and configurable rules.
 
-## Project structure
+## Project layout
 
 | Path | Responsibility |
 | --- | --- |
-| `app/index.html` and `app/app.js` | Browser image detection interface |
-| `app/detection-core.js` | COCO tensor decoding, NMS and coordinate restoration |
-| `app/traffic_detector.py` | Desktop video and camera processing, tracking and reports |
-| `app/configs/` and `app/datasets/` | Detector settings and dataset schema |
+| `app/index.html`, `app/app.js` | Browser detection interface |
+| `app/guide.html` | Bilingual in-app user guide |
+| `app/detection-core.js` | COCO output decoding, NMS and coordinate restoration |
+| `app/traffic_detector.py` | Desktop video and camera workflow |
+| `app/configs/`, `app/datasets/` | Detection settings and dataset template |
 | `app/scripts/` | Training, evaluation and environment checks |
-| `docs/` | Synthetic test input and annotated preview |
-| `tests/` | Automated JavaScript regression tests |
+| `docs/` | User guides and synthetic test images |
+| `tests/` | Automated regression tests |
 
 ## Verify
 
 ```sh
 node --test tests/detection.test.cjs
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
-The automated test suite checks COCO tensor layouts, class-aware overlapping boxes, letterbox inversion and boundary clipping, invalid output rejection and IoU. The Windows desktop Python files also undergo syntax checking. Full model accuracy depends on the weights, input data and calibration.
+The project is intended for computer vision study and experimentation. Speed, distance and risk estimates depend on calibration and have not been validated for road-safety decisions.
 
-## Source and privacy
+## Credits and data
 
-See [THIRD_PARTY.md](THIRD_PARTY.md) for model and library credits and the status of the legacy example video. Model files, newly captured media, datasets and reports are excluded from new commits by the ignore rules. The public repository retains the pre-existing road video at the owner's request.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for source projects, model terms and the existing sample video's provenance. Model weights are obtained separately. Selected images and media are processed locally by the application.

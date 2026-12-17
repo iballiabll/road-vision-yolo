@@ -29,8 +29,6 @@ let imageVersion = 0;
 let currentImage = null;
 let originalImageSize = { width: 0, height: 0 };
 
-const particles = document.getElementById('particles');
-const particlesCtx = particles.getContext('2d');
 const uploadZone = document.getElementById('uploadZone');
 const imageInput = document.getElementById('imageInput');
 const fileInfo = document.getElementById('fileInfo');
@@ -56,65 +54,6 @@ const listContainer = document.getElementById('listContainer');
 const downloadBtn = document.getElementById('downloadBtn');
 const resetBtn = document.getElementById('resetBtn');
 const toast = document.getElementById('toast');
-
-function initParticles() {
-  particles.width = window.innerWidth;
-  particles.height = window.innerHeight;
-  
-  const particleCount = 80;
-  const particleList = [];
-  
-  for (let i = 0; i < particleCount; i++) {
-    particleList.push({
-      x: Math.random() * particles.width,
-      y: Math.random() * particles.height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      radius: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.5 + 0.2
-    });
-  }
-  
-  function animate() {
-    particlesCtx.clearRect(0, 0, particles.width, particles.height);
-    
-    particleList.forEach((p, i) => {
-      p.x += p.vx;
-      p.y += p.vy;
-      
-      if (p.x < 0 || p.x > particles.width) p.vx *= -1;
-      if (p.y < 0 || p.y > particles.height) p.vy *= -1;
-      
-      particlesCtx.beginPath();
-      particlesCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      particlesCtx.fillStyle = `rgba(16, 185, 129, ${p.opacity})`;
-      particlesCtx.fill();
-      
-      particleList.slice(i + 1).forEach(p2 => {
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        
-        if (dist < 150) {
-          particlesCtx.beginPath();
-          particlesCtx.moveTo(p.x, p.y);
-          particlesCtx.lineTo(p2.x, p2.y);
-          particlesCtx.strokeStyle = `rgba(16, 185, 129, ${0.15 * (1 - dist / 150)})`;
-          particlesCtx.stroke();
-        }
-      });
-    });
-    
-    requestAnimationFrame(animate);
-  }
-  
-  animate();
-  
-  window.addEventListener('resize', () => {
-    particles.width = window.innerWidth;
-    particles.height = window.innerHeight;
-  });
-}
 
 function showToast(message, type = 'info') {
   const toastMessage = toast.querySelector('.toast-message');
@@ -409,8 +348,6 @@ function resetDetection() {
 }
 
 function init() {
-  initParticles();
-  
   uploadZone.addEventListener('click', () => imageInput.click());
   
   uploadZone.addEventListener('dragover', (e) => {

@@ -5,7 +5,6 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-import torch
 from ultralytics import YOLO
 
 
@@ -23,13 +22,13 @@ def parse_args():
 def main():
     args = parse_args()
     model_path = Path(args.weights)
-    data_path = Path(args.data)
+    data_path = Path(args.data).resolve()
     if not model_path.exists():
         raise FileNotFoundError(f"Weights not found: {model_path}")
     if not data_path.exists():
         raise FileNotFoundError(f"Dataset config not found: {data_path}")
 
-    metrics = load_yolo(str(model_path)).val(
+    metrics = YOLO(str(model_path)).val(
         data=str(data_path),
         imgsz=args.imgsz,
         batch=args.batch,
@@ -40,8 +39,8 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "weights": str(model_path),
-        "data": str(data_path),
+        "weights": model_path.name,
+        "data": data_path.name,
         "box_map50": float(metrics.box.map50),
         "box_map50_95": float(metrics.box.map),
         "precision": float(metrics.box.mp),
@@ -49,10 +48,6 @@ def main():
     }
     output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-
-
-def load_yolo(model_path):
-    return YOLO(model_path)
 
 
 if __name__ == "__main__":

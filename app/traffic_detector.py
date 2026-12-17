@@ -37,7 +37,6 @@ try:
     import torch
     import matplotlib
     matplotlib.use('TkAgg')
-    import matplotlib.pyplot as plt
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
     from matplotlib.figure import Figure
     print("✅ 所有依赖已就绪")
@@ -657,15 +656,11 @@ class SmartTrafficSystem:
         device = '0' if torch.cuda.is_available() else 'cpu'
         print(f"使用设备: {'GPU' if device == '0' else 'CPU'}")
         try:
-            self.model = self.safe_load_yolo(self.model_path)
+            self.model = YOLO(self.model_path)
             print(f"✅ YOLOv8模型加载成功: {self.model_path}")
         except Exception as e:
             print(f"❌ 模型加载失败: {e}")
             messagebox.showerror("错误", f"模型加载失败: {e}")
-
-    def safe_load_yolo(self, model_path):
-        """Load weights using the installed Ultralytics implementation."""
-        return YOLO(model_path)
 
     def create_metric_group(self, parent, title, accent_color, items):
         group = tk.LabelFrame(
@@ -1510,7 +1505,7 @@ class SmartTrafficSystem:
     def get_source_label(self):
         if self.source_type == "camera":
             return f"摄像头 {self.camera_index}"
-        return self.video_path or "未选择"
+        return os.path.basename(self.video_path) if self.video_path else "未选择"
     
     def on_slider_change(self, value):
         """滑块改变"""
@@ -2102,8 +2097,8 @@ class SmartTrafficSystem:
             '检测时间': timestamp,
             '输入源类型': '摄像头实时输入' if self.source_type == "camera" else '本地视频文件',
             '输入源': self.get_source_label(),
-            '源视频': self.video_path if self.source_type == "video" else None,
-            '输出目录': self.output_dir,
+            '源视频': os.path.basename(self.video_path) if self.source_type == "video" and self.video_path else None,
+            '输出目录': Path(self.output_dir).name,
             '保存文件': {
                 '检测视频': os.path.basename(self.stats['saved_video']) if self.stats['saved_video'] else None,
                 '截图数量': len(self.stats['saved_screenshots']),
@@ -2142,7 +2137,7 @@ class SmartTrafficSystem:
             '技术参数': {
                 '检测置信度': self.confidence,
                 '使用设备': 'GPU' if torch.cuda.is_available() else 'CPU',
-                '模型': self.model_path,
+                '模型': Path(self.model_path).name,
                 '摄像头编号': self.camera_index,
                 '摄像头分辨率': f"{self.camera_width}x{self.camera_height}",
                 '焦距参数': self.focal_length,
@@ -2222,7 +2217,7 @@ AI判定静止目标数: {self.stats['stationary_targets']}
 【技术参数】
 检测置信度: {self.confidence}
 使用设备: {'GPU' if torch.cuda.is_available() else 'CPU'}
-模型: {self.model_path}
+模型: {Path(self.model_path).name}
 摄像头编号: {self.camera_index}
 摄像头分辨率: {self.camera_width}x{self.camera_height}
 焦距参数: {self.focal_length}

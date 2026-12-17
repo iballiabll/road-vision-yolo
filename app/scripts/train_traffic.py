@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 
-import torch
 from ultralytics import YOLO
 
 
@@ -22,11 +21,11 @@ def parse_args():
 
 def main():
     args = parse_args()
-    data_path = Path(args.data)
+    data_path = Path(args.data).resolve()
     if not data_path.exists():
         raise FileNotFoundError(f"Dataset config not found: {data_path}")
 
-    model = load_yolo(args.model)
+    model = YOLO(args.model)
     model.train(
         data=str(data_path),
         epochs=args.epochs,
@@ -36,10 +35,6 @@ def main():
         name=args.name,
         device=args.device
     )
-
-
-def load_yolo(model_path):
-    return YOLO(model_path)
 
 
 if __name__ == "__main__":

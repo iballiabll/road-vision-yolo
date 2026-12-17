@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort.min.js"></script>
 </head>
 <body>
-  <canvas id="particles"></canvas>
   
   <nav class="navbar">
     <div class="nav-content">
@@ -18,10 +17,7 @@
       <div class="nav-title">
         <span class="gradient-text">Road Vision YOLO</span>
       </div>
-      <div class="nav-badge">
-        <span class="badge-dot"></span>
-        <span>本地运行 / Local</span>
-      </div>
+      <a class="nav-badge" href="guide.html">使用说明 / Guide</a>
     </div>
   </nav>
 
@@ -233,11 +229,12 @@
           <span class="tech-tag">ONNX Runtime</span>
           <span class="tech-tag">YOLOv8</span>
           <span class="tech-tag">Canvas API</span>
-          <span class="tech-tag">WebGL</span>
+          <span class="tech-tag">WebAssembly</span>
         </div>
       </div>
       <div class="footer-disclaimer">
         <h4>使用说明 / Notes</h4>
+        <p><a class="guide-link" href="guide.html">中文 / English guide</a></p>
         <p>学习与实验项目 / Educational and experimental</p>
         <p>请遵守模型许可 / Follow model licenses</p>
         <p>结果需独立验证 / Verify results independently</p>
